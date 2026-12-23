@@ -1,0 +1,3 @@
+zippto.duckdb
+data/*.csv
+__pycache__/
