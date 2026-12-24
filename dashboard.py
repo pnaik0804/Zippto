@@ -2,6 +2,7 @@
 import pandas as pd
 import streamlit as st
 
+from chat import show_chat
 from forecast import backtest, daily_night_orders, weekday_average
 
 st.set_page_config(page_title="Zippto Night Owl", layout="wide")
@@ -82,3 +83,5 @@ st.dataframe(forecast.resample("7D").sum().round(0))
 st.caption("Average of the same weekday over the last 4 weeks. Uses all night orders, so the sidebar filters "
            "do not apply. It assumes the current fee experiment continues. Average error on the last 14 "
            "nights, by city: " + ", ".join(f"{c} {e:.1f}%" for c, e in backtest(history).items()))
+
+show_chat(load())
