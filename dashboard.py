@@ -2,6 +2,8 @@
 import pandas as pd
 import streamlit as st
 
+from forecast import backtest, daily_night_orders, weekday_average
+
 st.set_page_config(page_title="Zippto Night Owl", layout="wide")
 
 
@@ -71,3 +73,12 @@ orders = in_city[in_city.store_id == store].sort_values("ts_ist", ascending=Fals
 st.caption(f"Latest 500 of {len(orders):,} orders in {store}")
 st.dataframe(orders.head(500)[["order_id", "ts_ist", "gmv", "refund", "margin", "on_time", "experiment_group"]],
              hide_index=True)
+
+st.subheader("Night demand forecast: next 4 weeks")
+history = daily_night_orders(load())
+forecast = weekday_average(history)
+st.line_chart(forecast)
+st.dataframe(forecast.resample("7D").sum().round(0))
+st.caption("Average of the same weekday over the last 4 weeks. Uses all night orders, so the sidebar filters "
+           "do not apply. It assumes the current fee experiment continues. Average error on the last 14 "
+           "nights, by city: " + ", ".join(f"{c} {e:.1f}%" for c, e in backtest(history).items()))
